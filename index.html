@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema dos 4 Pilares</title>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      background: #020617;
+      color: #e5e7eb;
+    }
+    header {
+      padding: 24px 16px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+    }
+    header p {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+    main {
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .pillar {
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .pillar h2 {
+      margin: 0 0 8px 0;
+      font-size: 1rem;
+    }
+    .pillar textarea {
+      width: 100%;
+      min-height: 70px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      color: #e5e7eb;
+      padding: 8px;
+      font-size: 0.85rem;
+      resize: none;
+    }
+    .check {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 0.75rem;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body><header>
+  <h1>Sistema dos 4 Pilares</h1>
+  <p>Defina o que importa hoje. Execute. Repita.</p>
+</header><main>  <div class="pillar">
+    <h2>🏋️ Corpo</h2>
+    <textarea placeholder="Ex: academia, jiu-jitsu, alongamento..."></textarea>
+    <div class="check"><input type="checkbox"> Fiz algo hoje</div>
+  </div>  <div class="pillar">
+    <h2>🧠 Mente</h2>
+    <textarea placeholder="Ex: estudar inglês, ler 10 páginas..."></textarea>
+    <div class="check"><input type="checkbox"> Fiz algo hoje</div>
+  </div>  <div class="pillar">
+    <h2>❤️ Emocional</h2>
+    <textarea placeholder="Ex: evitar pornografia, autocontrole, refletir..."></textarea>
+    <div class="check"><input type="checkbox"> Fiz algo hoje</div>
+  </div>  <div class="pillar">
+    <h2>🤝 Social</h2>
+    <textarea placeholder="Ex: conversar com alguém, puxar assunto..."></textarea>
+    <div class="check"><input type="checkbox"> Fiz algo hoje</div>
+  </div></main><footer>
+  <p>Consistência constrói identidade</p>
+</footer><script>
+const textareas = document.querySelectorAll('textarea');
+const checks = document.querySelectorAll('input[type="checkbox"]');
+
+textareas.forEach((ta, i) => {
+  ta.value = localStorage.getItem('pilar_text_' + i) || '';
+  ta.addEventListener('input', () => {
+    localStorage.setItem('pilar_text_' + i, ta.value);
+  });
+});
+
+checks.forEach((ck, i) => {
+  ck.checked = localStorage.getItem('pilar_check_' + i) === 'true';
+  ck.addEventListener('change', () => {
+    localStorage.setItem('pilar_check_' + i, ck.checked);
+  });
+});
+</script><div style="margin-top:20px;text-align:center;">
+  <h2 id="level">Nível 1</h2>
+  <p id="xp">XP: 0 / 100</p>
+  <button id="finishDay" style="padding:10px 20px;border:none;border-radius:8px;background:#2a2a2a;color:#fff;font-size:14px;">Finalizar dia</button>
+</div><div style="margin-top:20px;">
+  <h3>Histórico (7 dias)</h3>
+  <div id="history" style="font-size:14px;line-height:1.6;"></div>
+</div><script>
+const textareas = document.querySelectorAll('textarea');
+const checks = document.querySelectorAll('input[type="checkbox"]');
+let xp = parseInt(localStorage.getItem('xp')) || 0;
+let history = JSON.parse(localStorage.getItem('history')) || [];
+
+textareas.forEach((ta, i) => {
+  ta.value = localStorage.getItem('pilar_text_' + i) || '';
+  ta.addEventListener('input', () => {
+    localStorage.setItem('pilar_text_' + i, ta.value);
+  });
+});
+
+function updateLevel() {
+  const level = Math.floor(xp / 100) + 1;
+  const currentXP = xp % 100;
+  document.getElementById('level').innerText = 'Nível ' + level;
+  document.getElementById('xp').innerText = 'XP: ' + currentXP + ' / 100';
+}
+
+function renderHistory() {
+  const el = document.getElementById('history');
+  el.innerHTML = '';
+  history.slice(-7).forEach((day, index) => {
+    el.innerHTML += `Dia ${history.length - 6 + index}: ${day.join(' ')}<br>`;
+  });
+}
+
+checks.forEach((ck, i) => {
+  ck.checked = localStorage.getItem('pilar_check_' + i) === 'true';
+  ck.addEventListener('change', () => {
+    localStorage.setItem('pilar_check_' + i, ck.checked);
+  });
+});
+
+updateLevel();
+renderHistory();
+
+const finishBtn = document.getElementById('finishDay');
+finishBtn.addEventListener('click', () => {
+  let day = [];
+  let gainedXP = 0;
+
+  checks.forEach((ck, i) => {
+    if (ck.checked) {
+      gainedXP += 10;
+      day.push('✔');
+    } else {
+      day.push('✘');
+    }
+    ck.checked = false;
+    localStorage.setItem('pilar_check_' + i, 'false');
+  });
+
+  xp += gainedXP;
+  history.push(day);
+
+  localStorage.setItem('xp', xp);
+  localStorage.setItem('history', JSON.stringify(history));
+
+  updateLevel();
+  renderHistory();
+});
+</script></body>
